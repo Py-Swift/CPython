@@ -160,7 +160,8 @@ func getTargets() -> [Target] {
                     publicHeadersPath: ".",
                     cSettings: cflags,
                     swiftSettings: [
-                        .swiftLanguageMode(.v5),
+                        //.swiftLanguageMode(.v5),
+                        .enableUpcomingFeature("NonisolatedNonsendingByDefault")
                     ],
                     linkerSettings: [
                         .unsafeFlags(["-Xlinker", "--allow-shlib-undefined"]),
@@ -189,7 +190,8 @@ func getTargets() -> [Target] {
                     publicHeadersPath: ".",
                     cSettings: cSettings,
                     swiftSettings: [
-                        .swiftLanguageMode(.v5)
+                        //.swiftLanguageMode(.v5)
+                        .enableUpcomingFeature("NonisolatedNonsendingByDefault")
                     ],
                     linkerSettings: [
                         .linkedLibrary("python3.13"),
@@ -221,7 +223,8 @@ func getTargets() -> [Target] {
                 resources: [.copy("Pyodide")],
                 publicHeadersPath: "Sources/CPython",
                 swiftSettings: [
-                    .swiftLanguageMode(.v5),
+                    //.swiftLanguageMode(.v5),
+                    .enableUpcomingFeature("NonisolatedNonsendingByDefault")
                 ],
                 linkerSettings: [
                     .unsafeFlags([
@@ -254,7 +257,8 @@ func getTargets() -> [Target] {
                     path: "Sources/CPython",
                     publicHeadersPath: ".",
                     swiftSettings: [
-                        .swiftLanguageMode(.v5),
+                        //.swiftLanguageMode(.v5),
+                        .enableUpcomingFeature("NonisolatedNonsendingByDefault")
                     ]
                     // Note: -undefined dynamic_lookup is passed by pyswiftkit-builder
                     // via `-Xlinker -undefined -Xlinker dynamic_lookup` on the swift build
@@ -272,7 +276,8 @@ func getTargets() -> [Target] {
                     path: "Sources/CPython",
                     publicHeadersPath: ".",
                     swiftSettings: [
-                        .swiftLanguageMode(.v5)
+                        //.swiftLanguageMode(.v5)
+                        .enableUpcomingFeature("NonisolatedNonsendingByDefault")
                     ],
                     linkerSettings: PythonMode.shared.linkerSettings
                 )
@@ -292,7 +297,8 @@ func getTargets() -> [Target] {
                     path: "Sources/CPython",
                     publicHeadersPath: ".",
                     swiftSettings: [
-                        .swiftLanguageMode(.v5)
+                        //.swiftLanguageMode(.v5)
+                        .enableUpcomingFeature("NonisolatedNonsendingByDefault")
                     ]
                 ),
                 pythonBinaryTarget
