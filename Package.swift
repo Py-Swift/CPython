@@ -121,50 +121,22 @@ func getTargets() -> [Target] {
             // Android PIP_MODE: link against the running Python interpreter (for cibuildwheel).
             // No bundled headers — Python headers are located via the -Xcc -isystem flag.
             // PIP_MODE is defined so CPython.h skips the bundled-headers branch.
-            // --allow-shlib-undefined lets the .so be built without linking libpython
-            // (Python is already loaded in the interpreter process at import time).
             //
-            // STDINT FIX: SPM adds the Swift toolchain's clang resource dir as a user -I
-            // path (e.g. /lib/clang/21/include). When Xcode's clang processes
-            // #include <stdint.h>, it finds clang/21/stdint.h first which sets the
-            // __CLANG_STDINT_H guard and does #include_next — which finds Xcode's own
-            // clang/17/stdint.h. That file's guard is ALREADY SET (same macro), so it
-            // skips its #include_next to the NDK sysroot, and uint32_t is never defined.
-            // Fix: add the NDK sysroot usr/include as an explicit user -I path (placed
-            // first, before clang/21) so NDK's stdint.h is found and processed directly.
-            let ndkSysrootInclude: String = {
-                let home = processInfo.environment["HOME"] ?? ""
-                let sdk  = processInfo.environment["SWIFT_SDK"] ?? ""
-                let canonical = "\(home)/Library/org.swift.swiftpm/swift-sdks/\(sdk).artifactbundle/swift-android/ndk-sysroot/usr/include"
-                if FileManager.default.fileExists(atPath: canonical) { return canonical }
-                // Fallback: scan for any installed android SDK bundle.
-                let sdkDir = "\(home)/Library/org.swift.swiftpm/swift-sdks"
-                if let bundles = try? FileManager.default.contentsOfDirectory(atPath: sdkDir) {
-                    for b in bundles.filter({ $0.contains("android") }) {
-                        let p = "\(sdkDir)/\(b)/swift-android/ndk-sysroot/usr/include"
-                        if FileManager.default.fileExists(atPath: p) { return p }
-                    }
-                }
-                return ""
-            }()
-            var cflags: [CSetting] = [
-                .define("PIP_MODE"),
-            ]
-            if !ndkSysrootInclude.isEmpty {
-                cflags.append(.unsafeFlags(["-isystem", ndkSysrootInclude]))
-            }
+            // No unsafeFlags, as in the Apple pip target below: SwiftPM refuses them from
+            // a package that is depended on by version ("the target 'CPython' in product
+            // 'CPython' contains unsafe build flags"). A flag this target turns out to
+            // need goes on the `swift build` command line of the tool that builds the wheel.
             return [
                 .target(
                     name: "CPython",
                     path: "Sources/CPython",
                     publicHeadersPath: ".",
-                    cSettings: cflags,
+                    cSettings: [
+                        .define("PIP_MODE"),
+                    ],
                     swiftSettings: [
                         //.swiftLanguageMode(.v5),
                         .enableUpcomingFeature("NonisolatedNonsendingByDefault")
-                    ],
-                    linkerSettings: [
-                        .unsafeFlags(["-Xlinker", "--allow-shlib-undefined"]),
                     ]
                 )
             ]
