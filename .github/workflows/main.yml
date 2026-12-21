@@ -1,6 +1,6 @@
 # Updates the bundled Python.xcframework and PythonHeaders from a BeeWare
 # Python-Apple-support release.  Run manually and provide the release tag
-# (e.g. "3.13-b13") and the new CPython package version tag (e.g. "313.11.0").
+# (e.g. "3.13-b13") and the new CPython package version tag (e.g. "0.1.1").
 
 name: Update xcframework
 
@@ -12,7 +12,7 @@ on:
         required: true
         type: string
       release_tag:
-        description: 'CPython package version tag (e.g. 313.11.0)'
+        description: 'CPython package version tag (e.g. 0.1.1)'
         required: true
         type: string
 
